@@ -1,22 +1,17 @@
 from django.db import models
 
-class Location(models.Model):
-    locationName = models.CharField(max_length=100, unique=True)
+# This file contains the database tables (or models as Django calls them)
+
+# Create a genre table separate from games since we want to be able to have consistent
+# genres across all games. It also means editing a genre will change it for all games.
+class Genre(models.Model):
+    genre_id = models.AutoField(primary_key=True)
+    genre_name = models.CharField(max_length=50, unique=True)
 
     class Meta:
-        ordering = ['id']
+        db_table = "Genre"
+        ordering = ["genre_name"]
 
     def __str__(self):
-        return self.locationName
+        return self.genre_name
 
-class Item(models.Model):
-    itemName = models.CharField(max_length=100)
-    dateAdded = models.DateField(auto_now_add=True)
-    itemLocation = models.ForeignKey(Location, on_delete=models.CASCADE)
-
-    class Meta:
-        ordering = ['id']
-        indexes = [models.Index(fields=['itemLocation'])]
-
-    def __str__(self):
-        return self.itemName
