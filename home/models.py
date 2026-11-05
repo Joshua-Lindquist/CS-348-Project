@@ -1,3 +1,4 @@
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 # This file contains the database tables (or models as Django calls them)
@@ -29,7 +30,7 @@ class Game(models.Model):
     def __str__(self):
         return self.name
  
-# Locations use unique city-state pairs
+# Locations use unique city-state pairs and players are matched by location
 class Location(models.Model):
     location_id = models.AutoField(primary_key=True)
     city = models.CharField(max_length=80)
@@ -43,7 +44,7 @@ class Location(models.Model):
     def __str__(self):
         return f"{self.city}, {self.state}"
  
-# Unique player identification
+# Unique player identification for someone who wants to play
 class Player(models.Model):
     player_id = models.AutoField(primary_key=True)
     display_name = models.CharField(max_length=60)
@@ -57,3 +58,26 @@ class Player(models.Model):
     def __str__(self):
         return self.display_name
 
+# This is a junction for players and games, which helps determine which players have similar interests
+class Interest(models.Model):
+    interest_id = models.AutoField(primary_key=True)
+
+    # Deleting a player/game removes the corresponding interests
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, db_column="player_id")
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, db_column="game_id")
+
+    # Max and Min validators limit what the inputs can be
+    skill_level = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    hours_per_week = models.PositiveSmallIntegerField(validators=[MaxValueValidator(168)])
+    created_at = models.DateTimeField(auto_now_add=True) # Automatically sets field to the current time/date
+ 
+    class Meta:
+        db_table = "Interest"
+        ordering = ["-created_at"] # 
+        constraints = [
+            models.UniqueConstraint(fields=["player", "game"], name="uniq_player_game"),
+            models.CheckConstraint(condition=models.Q(skill_level__gte=1, skill_level__lte=5), name="skill_level_1_to_5",)
+        ]
+ 
+    def __str__(self):
+        return f"{self.player} - {self.game}"
