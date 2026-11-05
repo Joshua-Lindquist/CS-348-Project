@@ -73,7 +73,7 @@ class Interest(models.Model):
  
     class Meta:
         db_table = "Interest"
-        ordering = ["-created_at"] # 
+        ordering = ["-created_at"]
         constraints = [
             models.UniqueConstraint(fields=["player", "game"], name="uniq_player_game"),
             models.CheckConstraint(condition=models.Q(skill_level__gte=1, skill_level__lte=5), name="skill_level_1_to_5",)
