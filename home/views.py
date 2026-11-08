@@ -1,2 +1,11 @@
 from django.http import HttpResponse
-from django.shortcuts import render
+
+def interest_list(request):
+
+def interest_create(request):
+
+def interest_edit(request):
+
+def interest_delete(request):
+
+def report(request):
