@@ -13,7 +13,7 @@ def dict_rows(cursor):
 def get_interest(pk):
     with connection.cursor() as cur:
         cur.execute("""
-            SELECT i.interest_id, p.display_name, g.game_name AS game, i.skill_level, i.hours_per_week
+            SELECT i.interest_id, i.player_id, i.game_id, p.display_name, g.game_name AS game, i.skill_level, i.hours_per_week
             FROM Interest i JOIN Player p ON p.player_id = i.player_id
                             JOIN Game g ON g.game_id   = i.game_id
             WHERE i.interest_id = %s

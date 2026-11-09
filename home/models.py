@@ -25,10 +25,10 @@ class Game(models.Model):
  
     class Meta:
         db_table = "Game"
-        ordering = ["name"]
+        ordering = ["game_name"]
  
     def __str__(self):
-        return self.name
+        return self.game_name
  
 # Locations use unique city-state pairs and players are matched by location
 class Location(models.Model):
