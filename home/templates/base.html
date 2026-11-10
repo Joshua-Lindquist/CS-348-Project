@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Game Finder{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 1rem; color: #222; }
+    nav { display: flex; gap: 1rem; border-bottom: 1px solid #ccc; padding-bottom: .75rem; margin-bottom: 1rem; }
+    nav a { text-decoration: none; font-weight: 600; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #ddd; padding: .4rem .6rem; text-align: left; }
+    th { background: #f3f3f3; }
+    .btn { display: inline-block; padding: .35rem .8rem; border: 1px solid #888; border-radius: 4px; background: #f7f7f7; text-decoration: none; color: #222; cursor: pointer; font: inherit; }
+    .btn-danger { border-color: #b00; color: #b00; }
+    .errorlist { color: #b00; padding-left: 1rem; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    fieldset { border: 1px solid #ccc; }
+    .stats { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .stat b { display: block; font-size: 1.4rem; }
+    .muted { color: #666; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'interest_list' %}">Interests</a>
+    <a href="{% url 'interest_create' %}">Add interest</a>
+    <a href="{% url 'report' %}">Find players</a>
+  </nav>
+  {% block content %}{% endblock %}
+</body>
+</html>

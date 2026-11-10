@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete interest{% endblock %}
+{% block content %}
+  <h1>Delete this interest?</h1>
+  <p><b>{{ interest.display_name }}</b> &mdash; {{ interest.game }}
+     (skill {{ interest.skill_level }}, {{ interest.hours_per_week }} hrs/week)</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, delete</button>
+    <a class="btn" href="{% url 'interest_list' %}">Cancel</a>
+  </form>
+{% endblock %}

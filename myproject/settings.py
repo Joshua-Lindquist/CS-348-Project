@@ -81,12 +81,6 @@ DATABASES = {
     }
 }
 
-REST_FRAMEWORK = {
-    'DEFAULT_PAGINATION_CLASS': 'home.pagination.StandardPagination',
-    'EXCEPTION_HANDLER': 'home.exceptions.custom_exception_handler',
-}
-
-
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 

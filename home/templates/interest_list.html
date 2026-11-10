@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Interests{% endblock %}
+{% block content %}
+  <h1>Player interests</h1>
+  <p><a class="btn" href="{% url 'interest_create' %}">+ Add interest</a></p>
+
+  {% if interests %}
+  <table>
+    <thead>
+      <tr><th>Player</th><th>Game</th><th>Skill (1-5)</th><th>Hours / week</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for i in interests %}
+      <tr>
+        <td>{{ i.display_name }}</td>
+        <td>{{ i.game }}</td>
+        <td>{{ i.skill_level }}</td>
+        <td>{{ i.hours_per_week }}</td>
+        <td>
+          <a class="btn" href="{% url 'interest_edit' i.interest_id %}">Edit</a>
+          <a class="btn btn-danger" href="{% url 'interest_delete' i.interest_id %}">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No interests yet. Add one to get started.</p>
+  {% endif %}
+{% endblock %}

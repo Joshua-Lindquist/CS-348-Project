@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Find players{% endblock %}
+{% block content %}
+  <h1>Find players</h1>
+
+  <form method="get">
+    <div class="filters">
+      <label>Game
+        <select name="game">
+          <option value="">All games</option>
+          {% for g in games %}
+          <option value="{{ g.pk }}" {% if request.GET.game == g.pk|stringformat:"s" %}selected{% endif %}>{{ g.game_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>Genre
+        <select name="genre">
+          <option value="">All genres</option>
+          {% for gn in genres %}
+          <option value="{{ gn.pk }}" {% if request.GET.genre == gn.pk|stringformat:"s" %}selected{% endif %}>{{ gn.genre_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>Skill level (min - max)<br>
+        <input type="number" name="min_skill" min="1" max="5" value="{{ request.GET.min_skill }}" style="width:4rem"> -
+        <input type="number" name="max_skill" min="1" max="5" value="{{ request.GET.max_skill }}" style="width:4rem">
+      </label>
+
+      <label>Hours per week (min - max)<br>
+        <input type="number" name="min_hours" min="0" max="168" value="{{ request.GET.min_hours }}" style="width:4rem"> -
+        <input type="number" name="max_hours" min="0" max="168" value="{{ request.GET.max_hours }}" style="width:4rem">
+      </label>
+    </div>
+
+    <fieldset>
+      <legend>Locations (none checked = all)</legend>
+      {% for loc in locations %}
+      <label style="margin-right:1rem">
+        <input type="checkbox" name="location" value="{{ loc.pk }}"
+               {% if loc.pk|stringformat:"s" in selected_locations %}checked{% endif %}>
+        {{ loc }}
+      </label>
+      {% endfor %}
+    </fieldset>
+
+    <p>
+      <button class="btn" type="submit">Run report</button>
+      <a class="btn" href="{% url 'report' %}">Reset</a>
+    </p>
+  </form>
+
+  <h2>Summary</h2>
+  <div class="stats">
+    <div class="stat"><b>{{ stats.players }}</b> matching players</div>
+    <div class="stat"><b>{{ stats.avg_skill|floatformat:1|default:"-" }}</b> avg skill</div>
+    <div class="stat"><b>{{ stats.avg_hours|floatformat:1|default:"-" }}</b> avg hours / week</div>
+  </div>
+
+  <h2>Players per game</h2>
+  {% if per_game %}
+  <table>
+    <thead><tr><th>Game</th><th>Players</th></tr></thead>
+    <tbody>
+      {% for row in per_game %}
+      <tr><td>{{ row.game }}</td><td>{{ row.players }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No data for these filters.</p>
+  {% endif %}
+
+  <h2>Matching players</h2>
+  {% if results %}
+  <table>
+    <thead>
+      <tr><th>Player</th><th>Email</th><th>Location</th><th>Game</th><th>Genre</th><th>Skill</th><th>Hrs/wk</th></tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td>{{ r.display_name }}</td><td>{{ r.email }}</td>
+        <td>{{ r.city }}, {{ r.state }}</td>
+        <td>{{ r.game }}</td><td>{{ r.genre }}</td>
+        <td>{{ r.skill_level }}</td><td>{{ r.hours_per_week }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No players match these filters.</p>
+  {% endif %}
+{% endblock %}

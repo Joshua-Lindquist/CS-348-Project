@@ -31,7 +31,10 @@ def interest_list(request):
         """)
         rows = dict_rows(cur)
 
-    return render(request, 'home/interest_list.html', {'interests': rows})
+    return render(request, 'interest_list.html', {'interests': rows})
+
+def home_page(request):
+    return render(request, 'home_page.html')
 
 def interest_create(request):
     form = InterestForm(request.POST or None)
@@ -46,7 +49,7 @@ def interest_create(request):
         except IntegrityError:
             form.add_error(None, "That player already has this game listed.")
 
-    return render(request, 'home/interest_form.html', {'form': form, 'mode': 'Add'})
+    return render(request, 'interest_form.html', {'form': form, 'mode': 'Add'})
 
 def interest_edit(request, pk):
     row = get_interest(pk)
@@ -68,7 +71,7 @@ def interest_edit(request, pk):
         except IntegrityError:
             form.add_error(None, "That player already has this game listed.")
 
-    return render(request, 'home/interest_form.html', {'form': form, 'mode': 'Edit'})
+    return render(request, 'interest_form.html', {'form': form, 'mode': 'Edit'})
 
 def interest_delete(request, pk):
     row = get_interest(pk)
@@ -81,7 +84,7 @@ def interest_delete(request, pk):
                 cur.execute("DELETE FROM Interest WHERE interest_id = %s", [pk])
         return redirect('interest_list')
     
-    return render(request, 'home/interest_confirm_delete.html', {'interest': row})
+    return render(request, 'interest_confirm_delete.html', {'interest': row})
 
 def report(request):
     g = request.GET
@@ -134,8 +137,9 @@ def report(request):
         cur.execute("SELECT g.game_name AS game, COUNT(*) AS players " + base + clause + " GROUP BY g.game_name ORDER BY players DESC", params)
         per_game = dict_rows(cur)
 
-    return render(request, 'home/report.html', {
+    return render(request, 'report.html', {
         'results': results, 'stats': stats, 'per_game': per_game,
         'games': Game.objects.all(), 'genres': Genre.objects.all(),
         'locations': Location.objects.all(),
+        'selected_locations': request.GET.getlist('location')
     })
