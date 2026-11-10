@@ -6,6 +6,9 @@ from django.http import Http404
 from .forms import InterestForm
 from .models import Game, Genre, Location
 
+def home_page(request):
+    return render(request, 'home_page.html')
+
 def dict_rows(cursor):
     cols = [c[0] for c in cursor.description]
     return [dict(zip(cols, row)) for row in cursor.fetchall()]
@@ -20,21 +23,6 @@ def get_interest(pk):
         """, [pk])
         rows = dict_rows(cur)
     return rows[0] if rows else None
-
-def interest_list(request):
-    with connection.cursor() as cur:
-        cur.execute("""
-            SELECT i.interest_id, p.display_name, g.game_name AS game, i.skill_level, i.hours_per_week
-            FROM Interest i JOIN Player p ON p.player_id = i.player_id
-                            JOIN Game g ON g.game_id   = i.game_id
-            ORDER BY i.created_at DESC
-        """)
-        rows = dict_rows(cur)
-
-    return render(request, 'interest_list.html', {'interests': rows})
-
-def home_page(request):
-    return render(request, 'home_page.html')
 
 def interest_create(request):
     form = InterestForm(request.POST or None)
@@ -85,6 +73,18 @@ def interest_delete(request, pk):
         return redirect('interest_list')
     
     return render(request, 'interest_confirm_delete.html', {'interest': row})
+
+def interest_list(request):
+    with connection.cursor() as cur:
+        cur.execute("""
+            SELECT i.interest_id, p.display_name, g.game_name AS game, i.skill_level, i.hours_per_week
+            FROM Interest i JOIN Player p ON p.player_id = i.player_id
+                            JOIN Game g ON g.game_id   = i.game_id
+            ORDER BY i.created_at DESC
+        """)
+        rows = dict_rows(cur)
+
+    return render(request, 'interest_list.html', {'interests': rows})
 
 def report(request):
     g = request.GET
