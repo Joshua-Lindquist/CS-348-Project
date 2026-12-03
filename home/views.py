@@ -18,7 +18,7 @@ def get_interest(pk):
         cur.execute("""
             SELECT i.interest_id, i.player_id, i.game_id, p.display_name, g.game_name AS game, i.skill_level, i.hours_per_week
             FROM Interest i JOIN Player p ON p.player_id = i.player_id
-                            JOIN Game g ON g.game_id   = i.game_id
+                            JOIN Game g ON g.game_id = i.game_id
             WHERE i.interest_id = %s
         """, [pk])
         rows = dict_rows(cur)
@@ -79,7 +79,7 @@ def interest_list(request):
         cur.execute("""
             SELECT i.interest_id, p.display_name, g.game_name AS game, i.skill_level, i.hours_per_week
             FROM Interest i JOIN Player p ON p.player_id = i.player_id
-                            JOIN Game g ON g.game_id   = i.game_id
+                            JOIN Game g ON g.game_id = i.game_id
             ORDER BY i.created_at DESC
         """)
         rows = dict_rows(cur)
@@ -91,7 +91,7 @@ def report(request):
     where, params = [], []
 
     if g.get('game'):
-        where.append("g.game_id = %s")
+        where.append("i.game_id = %s")
         params.append(g['game'])
 
     if g.get('genre'):
@@ -127,15 +127,16 @@ def report(request):
                                 JOIN Location l ON l.location_id = p.location_id 
             """
 
-    with connection.cursor() as cur:
-        cur.execute("SELECT p.display_name, p.email, l.city, l.state, g.game_name AS game, gn.genre_name AS genre, i.skill_level, i.hours_per_week" + base + clause + " ORDER BY g.game_name, p.display_name", params)
-        results = dict_rows(cur)
+    with transaction.atomic():
+        with connection.cursor() as cur:
+            cur.execute("SELECT p.display_name, p.email, l.city, l.state, g.game_name AS game, gn.genre_name AS genre, i.skill_level, i.hours_per_week" + base + clause + " ORDER BY g.game_name, p.display_name", params)
+            results = dict_rows(cur)
 
-        cur.execute("SELECT COUNT(*) AS players, AVG(i.skill_level) AS avg_skill, AVG(i.hours_per_week) AS avg_hours " + base + clause, params)
-        stats = dict_rows(cur)[0]
+            cur.execute("SELECT COUNT(*) AS players, AVG(i.skill_level) AS avg_skill, AVG(i.hours_per_week) AS avg_hours " + base + clause, params)
+            stats = dict_rows(cur)[0]
 
-        cur.execute("SELECT g.game_name AS game, COUNT(*) AS players " + base + clause + " GROUP BY g.game_name ORDER BY players DESC", params)
-        per_game = dict_rows(cur)
+            cur.execute("SELECT g.game_name AS game, COUNT(*) AS players " + base + clause + " GROUP BY g.game_name ORDER BY players DESC", params)
+            per_game = dict_rows(cur)
 
     return render(request, 'report.html', {
         'results': results, 'stats': stats, 'per_game': per_game,

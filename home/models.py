@@ -78,6 +78,11 @@ class Interest(models.Model):
             models.UniqueConstraint(fields=["player", "game"], name="uniq_player_game"),
             models.CheckConstraint(condition=models.Q(skill_level__gte=1, skill_level__lte=5), name="skill_level_1_to_5",)
         ]
+
+        indexes = [
+            models.Index(fields=["game", "skill_level"], name="game_skill_idx"),
+            models.Index(fields=["created_at"], name="created_at_idx"),
+        ]
  
     def __str__(self):
         return f"{self.player} - {self.game}"
