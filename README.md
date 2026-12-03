@@ -67,7 +67,7 @@ CREATE TABLE Interest(
 
 SQLite/Django automatically create indexes for primary keys, foreign keys, columns with the 'UNIQUE' modifier, and the '(player_id, game_id)' unique constraint for this project. In addition to these indexes, I made two new ones on interest:
 - 'game_skill_idx' to support the query that filters by a game and skill range
-- 'created_at_idx' to support the query that gets the interest list so it no longer needs to have a separate sort step when run
+- 'created_at_idx' to support the query that gets the interest list so it no longer needs to have a separate sort step each time when run<br>
 These changes made it so the 'Report' filter uses 'game_skill_idx' rather than automatically using 'game_id' and the 'Interest' list no longer uses a temp B-tree.
 
 ## Transactions
